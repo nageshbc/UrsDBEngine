@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+set "ARTIFACTS_DIR=%LOCALAPPDATA%\UrsDBEngine\build"
 
 call :find_dotnet10
 if not errorlevel 1 goto start_engine
@@ -27,11 +28,11 @@ if errorlevel 1 goto maui_install_failed
 
 :restore_app
 echo Restoring UrsDBEngine packages...
-"%DOTNET_EXE%" restore "%~dp0src\UrsDBEngine.App\UrsDBEngine.App.csproj"
+"%DOTNET_EXE%" restore "%~dp0src\UrsDBEngine.App\UrsDBEngine.App.csproj" --artifacts-path "%ARTIFACTS_DIR%"
 if errorlevel 1 goto restore_failed
 
 echo Starting the UrsDBEngine SQL Workbench...
-"%DOTNET_EXE%" run --no-restore --project "%~dp0src\UrsDBEngine.App\UrsDBEngine.App.csproj"
+"%DOTNET_EXE%" run --no-restore --project "%~dp0src\UrsDBEngine.App\UrsDBEngine.App.csproj" --artifacts-path "%ARTIFACTS_DIR%"
 set "APP_EXIT_CODE=%ERRORLEVEL%"
 echo.
 pause

@@ -47,10 +47,10 @@ Start the Windows SQL Workbench manually:
 
 ```powershell
 dotnet workload install maui-windows
-dotnet run --project src\UrsDBEngine.App
+dotnet run --project src\UrsDBEngine.App --artifacts-path "$env:LOCALAPPDATA\UrsDBEngine\build"
 ```
 
-The Workbench includes a SQL editor, a sample college query, a results panel, and an embedded MCP HTTP endpoint. It stores database files below the current user's local application data directory in `UrsDBEngine\data`.
+The Workbench includes a SQL editor, a sample college query, a results panel, and an embedded MCP HTTP endpoint. Its build output and database files are kept under the current user's local application data directory, in `UrsDBEngine\build` and `UrsDBEngine\data` respectively. Separate build output avoids conflicts if the CLI is still open.
 
 Start the command-line prompt instead:
 

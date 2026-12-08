@@ -79,10 +79,10 @@ For the automatic setup, double-click `Start-UrsDBEngine.bat`. To start the grap
 
 ```powershell
 dotnet workload install maui-windows
-dotnet run --project src\UrsDBEngine.App
+dotnet run --project src\UrsDBEngine.App --artifacts-path "$env:LOCALAPPDATA\UrsDBEngine\build"
 ```
 
-The Workbench stores databases under your Windows local application data folder in `UrsDBEngine\data`. To use the command-line prompt instead:
+The Workbench keeps build outputs in a separate local folder so building it does not overwrite a running CLI executable. It stores databases under your Windows local application data folder in `UrsDBEngine\data`. To use the command-line prompt instead:
 
 ```powershell
 dotnet run --project src\UrsDBEngine

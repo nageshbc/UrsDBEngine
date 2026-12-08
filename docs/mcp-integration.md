@@ -4,7 +4,7 @@ The Model Context Protocol (MCP) lets an AI application call tools provided by a
 
 ## Use MCP with the Windows Workbench
 
-1. Start UrsDBEngine with `Start-UrsDBEngine.bat`, or run `dotnet run --project src\UrsDBEngine.App`.
+1. Start UrsDBEngine with `Start-UrsDBEngine.bat`, or run `dotnet run --project src\UrsDBEngine.App --artifacts-path "$env:LOCALAPPDATA\UrsDBEngine\build"` from PowerShell.
 2. Keep the Workbench open. It starts its MCP server at `http://127.0.0.1:5187/mcp` and shows the status and address in the UI.
 3. Configure your MCP client to connect to that HTTP endpoint. For example, a VS Code MCP configuration can use:
 
