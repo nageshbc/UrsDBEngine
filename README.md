@@ -49,6 +49,12 @@ This is the project's documented SQL subset, not full SQL-standard compatibility
 
 ## Install on Windows
 
+### One-file quick start
+
+After cloning the repository or downloading and extracting it, double-click `Start-UrsDBEngine.bat`. It checks for the .NET 10 SDK, installs it with `winget` if needed, restores the project packages, and opens the SQL prompt. An internet connection is needed for SDK/package downloads; Windows may ask you to approve the SDK installation.
+
+### Manual setup
+
 1. Install the **.NET 10 SDK** from [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/10.0). The SDK includes the runtime and build tools.
 2. Open PowerShell in the cloned `UrsDBEngine` repository folder.
 3. Check that the SDK is available:
@@ -68,7 +74,7 @@ See [installation.md](docs/installation.md) for additional detail.
 
 ## Start the engine
 
-From the repository root:
+For the automatic setup, double-click `Start-UrsDBEngine.bat`. To start it manually from the repository root:
 
 ```powershell
 dotnet run --project src\UrsDBEngine
@@ -151,6 +157,7 @@ UrsDBEngine/
 ├── scripts/                  # PowerShell helper scripts
 ├── .github/                  # CI, issue forms, pull request template
 ├── UrsDBEngine.slnx
+├── Start-UrsDBEngine.bat     # Windows setup and one-click SQL prompt
 ├── CONTRIBUTING.md
 └── README.md
 ```

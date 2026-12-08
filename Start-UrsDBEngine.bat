@@ -1,0 +1,58 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+
+call :find_dotnet10
+if not errorlevel 1 goto start_engine
+
+echo .NET 10 SDK was not found. Checking for winget...
+where winget >nul 2>nul
+if errorlevel 1 goto winget_missing
+
+echo Installing the Microsoft .NET 10 SDK with winget.
+winget install --id Microsoft.DotNet.SDK.10 --exact --accept-package-agreements --accept-source-agreements
+if errorlevel 1 goto install_failed
+
+call :find_dotnet10
+if errorlevel 1 goto sdk_missing
+
+:start_engine
+echo Restoring UrsDBEngine packages...
+"%DOTNET_EXE%" restore "%~dp0src\UrsDBEngine\UrsDBEngine.csproj"
+if errorlevel 1 goto restore_failed
+
+echo Starting UrsDBEngine. Type EXIT; to quit.
+"%DOTNET_EXE%" run --no-restore --project "%~dp0src\UrsDBEngine\UrsDBEngine.csproj"
+set "APP_EXIT_CODE=%ERRORLEVEL%"
+echo.
+pause
+exit /b %APP_EXIT_CODE%
+
+:find_dotnet10
+set "DOTNET_EXE="
+for /f "delims=" %%D in ('where dotnet 2^>nul') do if not defined DOTNET_EXE set "DOTNET_EXE=%%D"
+if not defined DOTNET_EXE if exist "%ProgramFiles%\dotnet\dotnet.exe" set "DOTNET_EXE=%ProgramFiles%\dotnet\dotnet.exe"
+if not defined DOTNET_EXE exit /b 1
+"%DOTNET_EXE%" --list-sdks | findstr /b /c:"10." >nul
+exit /b %ERRORLEVEL%
+
+:winget_missing
+echo winget is unavailable. Install the .NET 10 SDK from https://dotnet.microsoft.com/download/dotnet/10.0 and run this file again.
+goto failed
+
+:install_failed
+echo The .NET 10 SDK installation did not complete. Review the winget message above and try again.
+goto failed
+
+:sdk_missing
+echo The .NET 10 SDK was not detected after installation. Restart Windows or install it manually, then run this file again.
+goto failed
+
+:restore_failed
+echo Package restore failed. Check your internet connection and NuGet access, then run this file again.
+goto failed
+
+:failed
+echo.
+pause
+exit /b 1

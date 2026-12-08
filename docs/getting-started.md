@@ -1,6 +1,6 @@
 # Getting started
 
-This short walkthrough creates a college database and runs a query. You need the .NET 10 SDK and a PowerShell terminal opened in the repository root.
+This short walkthrough creates a college database and runs a query. On Windows, double-click `Start-UrsDBEngine.bat` to check/install the .NET 10 SDK, restore packages, and start the prompt automatically. For the manual steps below, install the SDK and open PowerShell in the repository root.
 
 ## 1. Start the engine
 
