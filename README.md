@@ -28,6 +28,7 @@ SQL Server and MySQL are production database systems designed for real applicati
 
 | Feature | Status | Notes |
 |---|---|---|
+| Windows SQL Workbench | Supported | .NET MAUI desktop app with SQL editor, sample query, results panel, and live execution status |
 | Local command-line SQL prompt | Supported | Multi-line input; terminate statements with `;`; `EXIT;` quits |
 | Run a SQL script | Supported | `--file PATH`; reports SQL errors with a non-zero exit code |
 | Create, select, and drop databases | Supported | `CREATE DATABASE name;` also selects it; `USE name;`; `DROP DATABASE [IF EXISTS] name;` |
@@ -43,7 +44,7 @@ SQL Server and MySQL are production database systems designed for real applicati
 | Transactions | Supported | `BEGIN [TRANSACTION]`, `COMMIT`, `ROLLBACK`; in-process snapshot and deferred JSON save, scoped to one engine instance |
 | Persistence | Supported | One JSON file per database in the selected data directory; writes flush a temporary file before replacing the database file |
 | SQL comments | Supported | `--` line comments |
-| MCP server integration | Supported | Local stdio server (`--mcp`) exposes `execute_sql` to compatible MCP clients; the tool can change data ([setup](docs/mcp-integration.md)) |
+| MCP server integration | Supported | Workbench starts a loopback HTTP endpoint and shares its live engine with compatible clients; CLI also supports stdio (`--mcp`). `execute_sql` can change data ([setup](docs/mcp-integration.md)) |
 
 This is the project's documented SQL subset, not full SQL-standard compatibility. Important boundaries are listed under [Current limitations](#current-limitations). The [examples](examples/) are executable against this version.
 
@@ -51,7 +52,7 @@ This is the project's documented SQL subset, not full SQL-standard compatibility
 
 ### One-file quick start
 
-After cloning the repository or downloading and extracting it, double-click `Start-UrsDBEngine.bat`. It checks for the .NET 10 SDK, installs it with `winget` if needed, restores the project packages, and opens the SQL prompt. An internet connection is needed for SDK/package downloads; Windows may ask you to approve the SDK installation.
+After cloning the repository or downloading and extracting it, double-click `Start-UrsDBEngine.bat`. It checks for the .NET 10 SDK, installs it with `winget` if needed, installs the MAUI Windows workload if needed, restores the project packages, and opens the SQL Workbench. An internet connection is needed for SDK/workload/package downloads; Windows may ask you to approve installation.
 
 ### Manual setup
 
@@ -74,21 +75,23 @@ See [installation.md](docs/installation.md) for additional detail.
 
 ## Start the engine
 
-For the automatic setup, double-click `Start-UrsDBEngine.bat`. To start it manually from the repository root:
+For the automatic setup, double-click `Start-UrsDBEngine.bat`. To start the graphical Workbench manually from the repository root:
+
+```powershell
+dotnet workload install maui-windows
+dotnet run --project src\UrsDBEngine.App
+```
+
+The Workbench stores databases under your Windows local application data folder in `UrsDBEngine\data`. To use the command-line prompt instead:
 
 ```powershell
 dotnet run --project src\UrsDBEngine
 ```
 
-By default, the engine creates a `data\` folder in the current working directory. To choose another location:
+The CLI creates a `data\` folder in the current working directory by default. To choose another location or execute a script:
 
 ```powershell
 dotnet run --project src\UrsDBEngine -- --data-dir C:\temp\ursdb-data
-```
-
-You can execute a script without opening the prompt:
-
-```powershell
 dotnet run --project src\UrsDBEngine -- --file examples\01-create-database.sql
 ```
 
@@ -114,7 +117,7 @@ The new database is stored as `data\practice.json`. For a guided college-data tu
 
 ## Sample SQL and expected output
 
-The `examples\` directory contains ten short lessons. Run them in order from PowerShell; the `USE college;` statements in later files select the database created in step 1:
+Enter the statements into the Workbench's SQL editor and choose **Run SQL**. The editor accepts multiple semicolon-terminated statements. You can also use the `examples\` directory, which contains ten short lessons; run them in order from PowerShell (the `USE college;` statements in later files select the database created in step 1):
 
 ```powershell
 dotnet run --project src\UrsDBEngine -- --file examples\01-create-database.sql
@@ -146,7 +149,9 @@ The complete, single-file demo is [college-demo.sql](sample-databases/college-de
 
 ```text
 UrsDBEngine/
-├── src/UrsDBEngine/          # CLI, SQL engine, JSON storage
+├── src/
+│   ├── UrsDBEngine/          # CLI, SQL engine, JSON storage, MCP servers
+│   └── UrsDBEngine.App/      # Windows MAUI SQL Workbench
 ├── tests/
 │   ├── UnitTests/            # Focused engine tests
 │   └── IntegrationTests/     # End-to-end database workflows
@@ -167,8 +172,10 @@ UrsDBEngine/
 ```mermaid
 flowchart LR
     User[User or SQL script] --> CLI[.NET command-line app]
+    User --> UI[Windows SQL Workbench]
     CLI --> Split[Statement splitter]
-    Split --> Engine[SQL command parser and executor]
+    UI --> Engine[Shared SQL engine]
+    Split --> Engine
     Engine --> Select[Filter, join, group, aggregate, sort]
     Engine --> Index[Equality index lookup]
     Engine --> Store[JSON database store]
@@ -176,12 +183,15 @@ flowchart LR
     Index --> Select
     Select --> Result[Query result]
     Result --> CLI
+    Result --> UI
     Result --> Tool
     MCP[MCP stdio client] --> Tool[execute_sql tool]
+    Host[Trusted MCP client] --> HttpMCP[Loopback HTTP MCP server]
+    HttpMCP --> Tool
     Tool --> Engine
 ```
 
-The implementation is intentionally small: it recognizes supported statement shapes, executes them against in-memory table rows, uses an equality index when possible, and saves mutations as JSON. It does not use a mature SQL parser or a general query optimizer. Read [database-architecture.md](docs/database-architecture.md) and [query-execution.md](docs/query-execution.md) for the walkthrough.
+The implementation is intentionally small: both the CLI and Workbench use the same engine, which recognizes supported statement shapes, executes them against in-memory table rows, uses an equality index when possible, and saves mutations as JSON. The Workbench's MCP endpoint is available only while the app is running and uses the same live engine as the editor. It does not use a mature SQL parser or a general query optimizer. Read [database-architecture.md](docs/database-architecture.md) and [query-execution.md](docs/query-execution.md) for the walkthrough.
 
 ## How SQL works internally
 
@@ -196,8 +206,9 @@ More detail: [sql-parser.md](docs/sql-parser.md), [storage-engine.md](docs/stora
 ## Technology stack
 
 - C# and .NET 10.
+- .NET MAUI for the Windows desktop SQL Workbench.
 - `System.Text.Json` for local persistence.
-- Official Model Context Protocol .NET SDK for the local stdio server.
+- Official Model Context Protocol .NET SDK for local stdio and loopback HTTP servers.
 - Microsoft.Extensions.Hosting for MCP server hosting.
 - xUnit for unit and integration tests.
 - GitHub Actions for build and test automation.

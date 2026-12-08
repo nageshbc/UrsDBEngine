@@ -17,12 +17,21 @@ call :find_dotnet10
 if errorlevel 1 goto sdk_missing
 
 :start_engine
+echo Checking the .NET MAUI Windows workload...
+"%DOTNET_EXE%" workload list | findstr /b /c:"maui-windows" >nul
+if not errorlevel 1 goto restore_app
+
+echo Installing the .NET MAUI Windows workload. This may take a few minutes on first launch.
+"%DOTNET_EXE%" workload install maui-windows
+if errorlevel 1 goto maui_install_failed
+
+:restore_app
 echo Restoring UrsDBEngine packages...
-"%DOTNET_EXE%" restore "%~dp0src\UrsDBEngine\UrsDBEngine.csproj"
+"%DOTNET_EXE%" restore "%~dp0src\UrsDBEngine.App\UrsDBEngine.App.csproj"
 if errorlevel 1 goto restore_failed
 
-echo Starting UrsDBEngine. Type EXIT; to quit.
-"%DOTNET_EXE%" run --no-restore --project "%~dp0src\UrsDBEngine\UrsDBEngine.csproj"
+echo Starting the UrsDBEngine SQL Workbench...
+"%DOTNET_EXE%" run --no-restore --project "%~dp0src\UrsDBEngine.App\UrsDBEngine.App.csproj"
 set "APP_EXIT_CODE=%ERRORLEVEL%"
 echo.
 pause
@@ -46,6 +55,10 @@ goto failed
 
 :sdk_missing
 echo The .NET 10 SDK was not detected after installation. Restart Windows or install it manually, then run this file again.
+goto failed
+
+:maui_install_failed
+echo The .NET MAUI Windows workload could not be installed. Review the message above and try again.
 goto failed
 
 :restore_failed

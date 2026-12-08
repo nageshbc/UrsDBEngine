@@ -8,7 +8,7 @@ namespace UrsDBEngine.Mcp;
 [McpServerToolType]
 public sealed class UrsDbTools(SqlEngine engine)
 {
-    [McpServerTool, Description("Execute one SQL statement using UrsDBEngine. Supports database, table, row, index, select, and transaction commands.")]
+    [McpServerTool, Description("Execute one SQL statement using UrsDBEngine. Supports database, table, row, index, SELECT, and transaction commands. It can change or drop data; use only with user approval.")]
     public string ExecuteSql([Description("A single UrsDBEngine SQL statement ending with a semicolon.")] string sql)
     {
         var result = engine.Execute(sql);

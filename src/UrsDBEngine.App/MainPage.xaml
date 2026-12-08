@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="UrsDBEngine.App.MainPage"
+             BackgroundColor="{StaticResource PageBackground}">
+    <Grid Padding="28"
+          RowDefinitions="Auto,*,Auto"
+          RowSpacing="20">
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="24">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="UrsDBEngine"
+                       FontSize="30"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource PrimaryText}" />
+                <Label Text="A local SQL workbench for learning databases"
+                       FontSize="14"
+                       TextColor="{StaticResource SecondaryText}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="1"
+                                 Spacing="4"
+                                 HorizontalOptions="End"
+                                 VerticalOptions="Center">
+                <Label Text="LOCAL DATABASE"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource SecondaryText}" />
+                <Label x:Name="DataDirectoryLabel"
+                       FontSize="12"
+                       TextColor="{StaticResource PrimaryText}"
+                       LineBreakMode="TailTruncation"
+                       MaxLines="1" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,*"
+              ColumnSpacing="18">
+            <Border Grid.Column="0"
+                    Padding="18"
+                    BackgroundColor="{StaticResource PanelBackground}"
+                    Stroke="{StaticResource PanelBorder}"
+                    StrokeThickness="1">
+                <Grid RowDefinitions="Auto,*,Auto"
+                      RowSpacing="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto"
+                          ColumnSpacing="8">
+                        <Label Text="SQL editor"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource PrimaryText}"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="Load example"
+                                Clicked="OnLoadExampleClicked"
+                                Padding="12,7"
+                                BackgroundColor="#243653"
+                                TextColor="{StaticResource PrimaryText}" />
+                        <Button Grid.Column="2"
+                                Text="Clear"
+                                Clicked="OnClearClicked"
+                                Padding="12,7"
+                                BackgroundColor="#243653"
+                                TextColor="{StaticResource PrimaryText}" />
+                    </Grid>
+
+                    <Editor x:Name="SqlEditor"
+                            Grid.Row="1"
+                            Placeholder="Enter SQL statements ending with semicolons..."
+                            AutoSize="Disabled"
+                            FontFamily="Consolas"
+                            FontSize="15"
+                            TextColor="{StaticResource PrimaryText}"
+                            PlaceholderColor="{StaticResource SecondaryText}"
+                            BackgroundColor="{StaticResource EditorBackground}"
+                            VerticalOptions="Fill"
+                            HorizontalOptions="Fill" />
+
+                    <Grid Grid.Row="2"
+                          ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12">
+                        <Label x:Name="ExecutionStatusLabel"
+                               Text="Ready"
+                               FontSize="13"
+                               TextColor="{StaticResource SecondaryText}"
+                               VerticalOptions="Center" />
+                        <Button x:Name="RunButton"
+                                Grid.Column="1"
+                                Text="Run SQL"
+                                Clicked="OnRunClicked"
+                                Padding="24,10"
+                                BackgroundColor="{StaticResource Accent}"
+                                TextColor="White"
+                                FontAttributes="Bold" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Padding="18"
+                    BackgroundColor="{StaticResource PanelBackground}"
+                    Stroke="{StaticResource PanelBorder}"
+                    StrokeThickness="1">
+                <Grid RowDefinitions="Auto,*,Auto"
+                      RowSpacing="12">
+                    <Label Text="Results"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource PrimaryText}" />
+                    <Editor x:Name="ResultsEditor"
+                            Grid.Row="1"
+                            IsReadOnly="True"
+                            AutoSize="Disabled"
+                            FontFamily="Consolas"
+                            FontSize="14"
+                            TextColor="{StaticResource PrimaryText}"
+                            BackgroundColor="{StaticResource EditorBackground}"
+                            VerticalOptions="Fill"
+                            HorizontalOptions="Fill" />
+                    <Label Grid.Row="2"
+                           Text="SQL errors appear here. Earlier successful statements are not undone automatically."
+                           FontSize="12"
+                           TextColor="{StaticResource SecondaryText}" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2"
+                Padding="14"
+                BackgroundColor="{StaticResource PanelBackground}"
+                Stroke="{StaticResource PanelBorder}"
+                StrokeThickness="1">
+            <Grid ColumnDefinitions="*,Auto,Auto"
+                  ColumnSpacing="12">
+                <VerticalStackLayout Spacing="3">
+                    <Label x:Name="McpStatusLabel"
+                           Text="Starting local MCP server..."
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource PrimaryText}" />
+                    <Label Text="Connect Copilot or another MCP-enabled AI host to get SQL help. Review suggestions before running them."
+                           FontSize="12"
+                           TextColor="{StaticResource SecondaryText}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1"
+                        Text="Copy MCP address"
+                        Clicked="OnCopyMcpAddressClicked"
+                        Padding="14,8"
+                        BackgroundColor="#243653"
+                        TextColor="{StaticResource PrimaryText}"
+                        VerticalOptions="Center" />
+                <Button Grid.Column="2"
+                        Text="AI setup guide"
+                        Clicked="OnOpenMcpGuideClicked"
+                        Padding="14,8"
+                        BackgroundColor="#243653"
+                        TextColor="{StaticResource PrimaryText}"
+                        VerticalOptions="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

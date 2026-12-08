@@ -1,6 +1,6 @@
 # Getting started
 
-This short walkthrough creates a college database and runs a query. On Windows, double-click `Start-UrsDBEngine.bat` to check/install the .NET 10 SDK, restore packages, and start the prompt automatically. For the manual steps below, install the SDK and open PowerShell in the repository root.
+This short walkthrough creates a college database and runs a query. On Windows, double-click `Start-UrsDBEngine.bat` to check/install the .NET 10 SDK and MAUI Windows workload, restore packages, and start the graphical SQL Workbench. You can run the same statements in its editor. To follow the command-line prompt instructions below, install the SDK and open PowerShell in the repository root.
 
 ## 1. Start the engine
 
@@ -8,7 +8,7 @@ This short walkthrough creates a college database and runs a query. On Windows, 
 dotnet run --project src\UrsDBEngine
 ```
 
-The `ursdb>` prompt accepts SQL statements ending in semicolons. Data is saved under the `data\` directory in the current working directory.
+The `ursdb>` prompt accepts SQL statements ending in semicolons. CLI data is saved under the `data\` directory in the current working directory. The Workbench stores data below the user's local application data directory.
 
 ## 2. Create and select a database
 
@@ -39,7 +39,7 @@ name | year
 Mina | 2
 ```
 
-Type `EXIT;` to quit. The data remains in `data\college.json`; a later run can reopen it with `USE college;`.
+Type `EXIT;` to quit the CLI. The data remains in `data\college.json`; a later run can reopen it with `USE college;`.
 
 ## Try the college lessons
 

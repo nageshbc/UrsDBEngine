@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/UrsDBEngine/UrsDBEngine.csproj" />
+    <Project Path="src/UrsDBEngine.App/UrsDBEngine.App.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/IntegrationTests/">

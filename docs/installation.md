@@ -4,6 +4,7 @@
 
 - Windows 10 or later.
 - .NET 10 SDK (not just the runtime); the one-file launcher can install it with winget.
+- .NET MAUI Windows workload for the graphical Workbench; the one-file launcher installs it if missing.
 - Git, if you are cloning the repository.
 
 Download the SDK from [the official .NET download page](https://dotnet.microsoft.com/download/dotnet/10.0). The SDK supplies `dotnet`, the compiler, and the .NET runtime.
@@ -14,8 +15,9 @@ After cloning the repository or downloading and extracting it, double-click `Sta
 
 1. Checks whether the .NET 10 SDK is installed.
 2. If it is missing, installs Microsoft's SDK package using `winget`.
-3. Restores the project's NuGet packages.
-4. Starts the interactive SQL prompt.
+3. Checks for and installs the .NET MAUI Windows workload.
+4. Restores the Workbench and engine NuGet packages.
+5. Starts the Windows SQL Workbench.
 
 An internet connection is needed if the SDK or packages are not already available. Windows may ask you to approve the SDK installation. If `winget` is unavailable or installation fails, follow the manual steps below.
 
@@ -41,7 +43,16 @@ The version command should report a `10.0.x` SDK. Restore downloads the engine's
 
 ## Run
 
-Manual interactive prompt:
+Start the Windows SQL Workbench manually:
+
+```powershell
+dotnet workload install maui-windows
+dotnet run --project src\UrsDBEngine.App
+```
+
+The Workbench includes a SQL editor, a sample college query, a results panel, and an embedded MCP HTTP endpoint. It stores database files below the current user's local application data directory in `UrsDBEngine\data`.
+
+Start the command-line prompt instead:
 
 ```powershell
 dotnet run --project src\UrsDBEngine
@@ -67,4 +78,4 @@ Start the local MCP stdio server for a compatible client:
 dotnet run --project src\UrsDBEngine -- --mcp --data-dir C:\temp\ursdb-data
 ```
 
-See [MCP integration](mcp-integration.md) for client configuration and tool details.
+For the Workbench's shared HTTP endpoint and client setup, or the CLI stdio server, see [MCP integration](mcp-integration.md).

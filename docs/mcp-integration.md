@@ -1,20 +1,37 @@
 # MCP integration
 
-The Model Context Protocol (MCP) lets compatible applications connect to tools exposed by another program. UrsDBEngine includes a local stdio MCP server built with the official .NET MCP SDK.
+The Model Context Protocol (MCP) lets an AI application call tools provided by another program. UrsDBEngine does not include an AI model or require an API key: connect a compatible MCP client of your choice.
 
-## Start the server
+## Use MCP with the Windows Workbench
 
-From the repository root, choose a data directory and start the engine in MCP mode:
+1. Start UrsDBEngine with `Start-UrsDBEngine.bat`, or run `dotnet run --project src\UrsDBEngine.App`.
+2. Keep the Workbench open. It starts its MCP server at `http://127.0.0.1:5187/mcp` and shows the status and address in the UI.
+3. Configure your MCP client to connect to that HTTP endpoint. For example, a VS Code MCP configuration can use:
+
+   ```json
+   {
+     "servers": {
+       "ursdb": {
+         "type": "http",
+         "url": "http://127.0.0.1:5187/mcp"
+       }
+     }
+   }
+   ```
+
+   Follow the client's documentation for the exact configuration location and reload/restart steps.
+
+The Workbench UI and MCP client share one `SqlEngine` instance and its selected database while the app remains open. Workbench data is stored in the user's local application data directory under `UrsDBEngine\data`. The HTTP listener binds only to `127.0.0.1`, so it is available only to clients on the same computer. The endpoint is not available after the app closes.
+
+## Use the command-line stdio server
+
+The CLI can also run an independent stdio MCP server:
 
 ```powershell
 dotnet run --project src\UrsDBEngine -- --mcp --data-dir C:\temp\ursdb-data
 ```
 
-In MCP mode, standard input and output carry the protocol messages. Do not type SQL into that terminal; connect an MCP client instead. Diagnostic logs go to standard error so they do not corrupt the protocol stream.
-
-## Connect a compatible client
-
-MCP client setup varies. For clients that use a JSON stdio server configuration, the server entry has this general shape (replace the paths with real paths on your computer):
+In this mode, standard input and output carry protocol messages. Do not type SQL into that terminal; connect an MCP client instead. Diagnostic logs go to standard error. A generic JSON stdio configuration has this shape (replace the paths as needed):
 
 ```json
 {
@@ -36,32 +53,22 @@ MCP client setup varies. For clients that use a JSON stdio server configuration,
 }
 ```
 
-Use your MCP client's documentation for the exact location and format of its server configuration. The .NET 10 SDK must be installed, and the paths must point to the cloned project and a writable data directory.
+Use the same running stdio process to retain its selected database and transaction state.
 
-## Available tool
+## Available tool and safety
 
-The server exposes one tool:
-
-- **`execute_sql`** accepts one SQL statement ending with `;`.
-- Its text result contains a JSON object with `Message`, `Columns`, and `Rows`.
-- It uses the same SQL dialect and `SqlEngine` behavior as the command-line app. Select or create a database before using table commands.
-
-For example, after connecting, a client can call the tool with:
+Both server modes expose `execute_sql`, which accepts one SQL statement using the engine's supported dialect. Select or create a database before using table commands. For example:
 
 ```sql
 CREATE DATABASE mcp_demo;
 ```
 
-Then call it again with:
+Then call the tool again with:
 
 ```sql
 CREATE TABLE notes (id INTEGER, body TEXT);
 ```
 
-Each call handles one SQL statement. Use the same MCP server process to keep its selected database and active transaction state.
+The tool is not read-only. Supported SQL includes statements that insert, update, delete, drop, and change transaction state. Review AI-generated SQL before running it, connect only trusted MCP clients, and back up data you need. MCP provides a way to connect tools; it does not provide an AI model, authentication, user permissions, or a production network database service.
 
-## Safety and limitations
-
-`execute_sql` is not read-only. It can execute supported `UPDATE`, `DELETE`, `DROP`, and transaction statements. A compatible client may therefore change or remove local data. Connect only clients you trust, use a dedicated data directory, and back up data you need.
-
-This is a local stdio process, not a network SQL service. MCP does not add authentication or permissions. Transaction and storage limitations still apply; see [transactions](transactions.md) and [storage engine](storage-engine.md).
+See [transactions](transactions.md) and [storage engine](storage-engine.md) for engine limitations.

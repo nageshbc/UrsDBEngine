@@ -14,6 +14,8 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Install .NET MAUI Windows workload
+        run: dotnet workload install maui-windows
       - name: Restore
         run: dotnet restore UrsDBEngine.slnx
       - name: Build
