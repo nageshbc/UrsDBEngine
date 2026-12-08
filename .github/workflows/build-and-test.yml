@@ -1,0 +1,22 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore UrsDBEngine.slnx
+      - name: Build
+        run: dotnet build UrsDBEngine.slnx --no-restore
+      - name: Test
+        run: dotnet test UrsDBEngine.slnx --no-build --verbosity normal

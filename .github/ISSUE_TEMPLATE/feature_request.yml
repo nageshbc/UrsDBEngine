@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement or learning feature.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to change?
+      description: Include example SQL or a documentation example if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: learning
+    attributes:
+      label: What would a learner gain?

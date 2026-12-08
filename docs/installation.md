@@ -1,0 +1,51 @@
+# Installation
+
+## Requirements
+
+- Windows 10 or later.
+- .NET 10 SDK (not just the runtime).
+- Git, if you are cloning the repository.
+
+Download the SDK from [the official .NET download page](https://dotnet.microsoft.com/download/dotnet/10.0). The SDK supplies `dotnet`, the compiler, and the .NET runtime.
+
+## Get the source
+
+Clone the repository, then change into its directory:
+
+```powershell
+git clone <repository-url>
+Set-Location UrsDBEngine
+```
+
+## Verify and build
+
+```powershell
+dotnet --version
+dotnet restore UrsDBEngine.slnx
+dotnet build UrsDBEngine.slnx
+dotnet test UrsDBEngine.slnx
+```
+
+The version command should report a `10.0.x` SDK. NuGet packages are needed for the test projects; the engine itself has no third-party runtime package dependencies.
+
+## Run
+
+Interactive prompt:
+
+```powershell
+dotnet run --project src\UrsDBEngine
+```
+
+Run a SQL file:
+
+```powershell
+dotnet run --project src\UrsDBEngine -- --file examples\01-create-database.sql
+```
+
+Use a custom database directory:
+
+```powershell
+dotnet run --project src\UrsDBEngine -- --data-dir C:\temp\ursdb-data
+```
+
+The database directory is created when a database is created. Keep it backed up if you care about its contents.
