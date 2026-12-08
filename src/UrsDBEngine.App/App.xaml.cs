@@ -1,15 +1,17 @@
+using Microsoft.Extensions.DependencyInjection;
+
 namespace UrsDBEngine.App;
 
 public partial class App : Application
 {
-    private readonly MainPage mainPage;
+    private readonly IServiceProvider services;
 
-    public App(MainPage mainPage)
+    public App(IServiceProvider services)
     {
         InitializeComponent();
-        this.mainPage = mainPage;
+        this.services = services;
     }
 
     protected override Window CreateWindow(IActivationState? activationState) =>
-        new(mainPage) { Title = "UrsDBEngine SQL Workbench" };
+        new(services.GetRequiredService<MainPage>()) { Title = "UrsDBEngine SQL Workbench" };
 }

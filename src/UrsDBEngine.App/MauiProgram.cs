@@ -21,7 +21,6 @@ public static class MauiProgram
         {
             events.AddWindows(windows => windows.OnWindowCreated(window =>
             {
-                window.AppWindow.SetPresenter(Microsoft.UI.Windowing.AppWindowPresenterKind.Overlapped);
                 if (window.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
                 {
                     presenter.Maximize();
