@@ -52,7 +52,7 @@ This is the project's documented SQL subset, not full SQL-standard compatibility
 
 ### One-file quick start
 
-After cloning the repository or downloading and extracting it, double-click `Start-UrsDBEngine.bat`. It checks for the .NET 10 SDK, installs it with `winget` if needed, installs the MAUI Windows workload if needed, restores the project packages, and opens the SQL Workbench. An internet connection is needed for SDK/workload/package downloads; Windows may ask you to approve installation.
+After cloning the repository or downloading and extracting it, double-click `Start-UrsDBEngine.bat`. It checks for the .NET 10 SDK, installs it with `winget` if needed, installs the MAUI Windows workload if needed, restores the project packages, opens the repository in VS Code when available, and starts the SQL Workbench. VS Code loads the included MCP configuration; start the UrsDBEngine server in VS Code after the Workbench reports that MCP is ready. An internet connection is needed for downloads, and Copilot must be installed and signed in.
 
 ### Manual setup
 
@@ -161,6 +161,7 @@ UrsDBEngine/
 ├── benchmarks/               # Benchmark status and future plan
 ├── scripts/                  # PowerShell helper scripts
 ├── .github/                  # CI, issue forms, pull request template
+├── .vscode/mcp.json          # VS Code Copilot connection to the local Workbench
 ├── UrsDBEngine.slnx
 ├── Start-UrsDBEngine.bat     # Windows setup and one-click SQL prompt
 ├── CONTRIBUTING.md

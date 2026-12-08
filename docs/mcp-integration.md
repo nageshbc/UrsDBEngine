@@ -4,9 +4,12 @@ The Model Context Protocol (MCP) lets an AI application call tools provided by a
 
 ## Use MCP with the Windows Workbench
 
-1. Start UrsDBEngine with `Start-UrsDBEngine.bat`, or run `dotnet run --project src\UrsDBEngine.App --artifacts-path "$env:LOCALAPPDATA\UrsDBEngine\build"` from PowerShell.
-2. Keep the Workbench open. It starts its MCP server at `http://127.0.0.1:5187/mcp` and shows the status and address in the UI.
-3. Configure your MCP client to connect to that HTTP endpoint. For example, a VS Code MCP configuration can use:
+1. Double-click `Start-UrsDBEngine.bat`. It opens the repository in VS Code when available and starts the Workbench.
+2. Keep the Workbench open until its status says MCP is ready at `http://127.0.0.1:5187/mcp`.
+3. In VS Code, start the `ursdb` server from `.vscode/mcp.json` when prompted. The configuration is included with the project; no URL needs to be copied or pasted.
+4. Open Copilot Chat in Agent mode and enable the UrsDBEngine tool. Copilot must already be installed and signed in.
+
+If configuring another VS Code workspace manually, use this HTTP server entry:
 
    ```json
    {

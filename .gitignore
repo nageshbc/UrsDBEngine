@@ -8,7 +8,9 @@
 
 # IDE and OS files
 .vs/
-.vscode/
+.vscode/*
+!.vscode/
+!.vscode/mcp.json
 *.user
 *.suo
 Thumbs.db

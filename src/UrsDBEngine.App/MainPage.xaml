@@ -140,7 +140,7 @@
                            FontSize="13"
                            FontAttributes="Bold"
                            TextColor="{StaticResource PrimaryText}" />
-                    <Label Text="Connect Copilot or another MCP-enabled AI host to get SQL help. Review suggestions before running them."
+                    <Label Text="Use VS Code Copilot Chat in Agent mode with UrsDBEngine tools. Review SQL before approving."
                            FontSize="12"
                            TextColor="{StaticResource SecondaryText}" />
                 </VerticalStackLayout>

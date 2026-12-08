@@ -1,6 +1,6 @@
 # Getting started
 
-This short walkthrough creates a college database and runs a query. On Windows, double-click `Start-UrsDBEngine.bat` to check/install the .NET 10 SDK and MAUI Windows workload, restore packages, and start the graphical SQL Workbench. You can run the same statements in its editor. To follow the command-line prompt instructions below, install the SDK and open PowerShell in the repository root.
+This short walkthrough creates a college database and runs a query. On Windows, double-click `Start-UrsDBEngine.bat` to check/install the .NET 10 SDK and MAUI Windows workload, restore packages, open the repository in VS Code when available, and start the graphical SQL Workbench. The included VS Code MCP file connects Copilot Chat to the local engine; accept its one-time trust prompt after the Workbench reports that MCP is ready. You can run SQL in the Workbench editor. To follow the command-line prompt instructions below, install the SDK and open PowerShell in the repository root.
 
 ## 1. Start the engine
 

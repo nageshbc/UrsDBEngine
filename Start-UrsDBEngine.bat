@@ -31,6 +31,31 @@ echo Restoring UrsDBEngine packages...
 "%DOTNET_EXE%" restore "%~dp0src\UrsDBEngine.App\UrsDBEngine.App.csproj" --artifacts-path "%ARTIFACTS_DIR%"
 if errorlevel 1 goto restore_failed
 
+echo Opening the repository in VS Code if it is available...
+where code >nul 2>nul
+if not errorlevel 1 goto open_vscode_command
+if exist "%LOCALAPPDATA%\Programs\Microsoft VS Code\Code.exe" goto open_vscode_user
+if exist "%ProgramFiles%\Microsoft VS Code\Code.exe" goto open_vscode_machine
+if exist "%ProgramFiles(x86)%\Microsoft VS Code\Code.exe" goto open_vscode_x86
+echo VS Code was not found. The Workbench will still start; install VS Code and open this folder to use Copilot.
+goto start_workbench
+
+:open_vscode_command
+start "" code --reuse-window "%~dp0"
+goto start_workbench
+
+:open_vscode_user
+start "" "%LOCALAPPDATA%\Programs\Microsoft VS Code\Code.exe" --reuse-window "%~dp0"
+goto start_workbench
+
+:open_vscode_machine
+start "" "%ProgramFiles%\Microsoft VS Code\Code.exe" --reuse-window "%~dp0"
+goto start_workbench
+
+:open_vscode_x86
+start "" "%ProgramFiles(x86)%\Microsoft VS Code\Code.exe" --reuse-window "%~dp0"
+
+:start_workbench
 echo Starting the UrsDBEngine SQL Workbench...
 "%DOTNET_EXE%" run --no-restore --project "%~dp0src\UrsDBEngine.App\UrsDBEngine.App.csproj" --artifacts-path "%ARTIFACTS_DIR%"
 set "APP_EXIT_CODE=%ERRORLEVEL%"
