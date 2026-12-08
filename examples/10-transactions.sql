@@ -1,0 +1,10 @@
+USE college;
+BEGIN;
+UPDATE students SET year = 4 WHERE id = 1;
+SELECT name, year FROM students WHERE id = 1;
+ROLLBACK;
+SELECT name, year FROM students WHERE id = 1;
+BEGIN TRANSACTION;
+UPDATE students SET year = 3 WHERE id = 1;
+COMMIT TRANSACTION;
+SELECT name, year FROM students WHERE id = 1;

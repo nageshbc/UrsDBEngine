@@ -52,4 +52,15 @@ dotnet run --project src\UrsDBEngine -- --file examples\03-insert-data.sql
 dotnet run --project src\UrsDBEngine -- --file examples\04-select-queries.sql
 ```
 
-Each later script selects `college` itself. See [installation](installation.md) if the SDK command is unavailable.
+Each later script selects `college` itself. Run the later lessons in order to practise filters, joins, aggregates, indexes, data changes, and transactions:
+
+```powershell
+dotnet run --project src\UrsDBEngine -- --file examples\05-where-conditions.sql
+dotnet run --project src\UrsDBEngine -- --file examples\06-joins.sql
+dotnet run --project src\UrsDBEngine -- --file examples\07-aggregations.sql
+dotnet run --project src\UrsDBEngine -- --file examples\08-indexes.sql
+dotnet run --project src\UrsDBEngine -- --file examples\09-data-changes.sql
+dotnet run --project src\UrsDBEngine -- --file examples\10-transactions.sql
+```
+
+The index lesson demonstrates equality lookup; the transaction lesson demonstrates both rollback and commit. See [SQL basics](sql-basics.md) for supported statements, [transactions](transactions.md) for transaction boundaries, and [installation](installation.md) if the SDK command is unavailable.

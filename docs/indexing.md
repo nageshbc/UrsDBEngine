@@ -1,26 +1,40 @@
 # Indexing
 
-An index is an auxiliary structure that can help a database find rows without scanning every row. Many production databases use balanced trees or hash-based structures for this purpose.
+An index is an extra data structure that helps a database find rows without checking every row. UrsDBEngine implements a simple single-column equality index to demonstrate that idea.
 
-## What this version does
-
-UrsDBEngine accepts and validates an index declaration:
+## Create and use an index
 
 ```sql
 CREATE INDEX idx_students_year ON students (year);
+SELECT name FROM students WHERE year = 2;
 ```
 
-The database JSON records the index name and column. This is an educational placeholder only: current `SELECT` execution still checks rows one by one. Creating an index does not improve performance or change query results.
+The `SELECT` result message identifies the index when the engine uses it, for example:
 
-## Why document a partial feature?
+```text
+1 row(s) returned (index idx_students_year).
+```
 
-It gives learners a concrete place to begin when exploring how indexes relate to query execution, while keeping the limitation visible. A real index needs maintenance on inserts, a persistent representation, lookup logic, and correctness tests that compare indexed and full-scan results.
+Index lookup is used for a simple equality condition on an indexed column of the query's first table. The engine still checks the full `WHERE` condition on candidate rows. Other predicates, including ranges (`year >= 2`), and conditions joined with `OR` use a table scan. An index is not a general query optimizer.
 
-## Not supported yet
+## How it stays correct
 
-- Unique or primary-key indexes.
-- Multiple columns in one index.
-- Index-based query planning or performance guarantees.
-- Dropping or rebuilding an index.
+The JSON database records index definitions and entries. The engine rebuilds entries when opening a database and after inserts, updates, or deletes. Entries point to row positions, so rebuilding is needed when rows move. Index lookup returns the same rows as a scan for supported equality conditions.
 
-See [query-execution.md](query-execution.md) and the [roadmap](../README.md#development-roadmap) before proposing a full index implementation.
+Create a second index on a different column if needed; each index covers one column:
+
+```sql
+CREATE INDEX idx_students_name ON students (name);
+DROP INDEX idx_students_name;
+```
+
+Index names must be unique within the selected database. `DROP INDEX` takes an index name, without a table name.
+
+## Limitations
+
+- Indexes support equality lookup, not range scans or multi-column lookup.
+- There is no `EXPLAIN` or cost-based planner.
+- Every row change rebuilds the table's indexes, so writes can be expensive.
+- Indexes do not make a large JSON database a production storage engine.
+
+See [query execution](query-execution.md) for how the engine chooses indexed candidates.

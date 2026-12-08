@@ -43,6 +43,7 @@ public sealed class JsonDatabaseStore(string directory)
             table.Rows = table.Rows
                 .Select(row => new Dictionary<string, string?>(row, StringComparer.OrdinalIgnoreCase))
                 .ToList();
+            DatabaseIndexes.Rebuild(table);
         }
 
         return database;
@@ -53,8 +54,25 @@ public sealed class JsonDatabaseStore(string directory)
         Directory.CreateDirectory(DirectoryPath);
         var path = GetPath(database.Name);
         var temporaryPath = path + ".tmp";
-        File.WriteAllText(temporaryPath, JsonSerializer.Serialize(database, Options));
+        using (var stream = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            JsonSerializer.Serialize(stream, database, Options);
+            stream.Flush(flushToDisk: true);
+        }
+
         File.Move(temporaryPath, path, overwrite: true);
+    }
+
+    public bool DeleteDatabase(string name)
+    {
+        var path = GetPath(name);
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
+        File.Delete(path);
+        return true;
     }
 
     private string GetPath(string name)

@@ -26,7 +26,7 @@ dotnet build UrsDBEngine.slnx
 dotnet test UrsDBEngine.slnx
 ```
 
-The version command should report a `10.0.x` SDK. NuGet packages are needed for the test projects; the engine itself has no third-party runtime package dependencies.
+The version command should report a `10.0.x` SDK. Restore downloads the engine's MCP server and hosting packages as well as the test dependencies.
 
 ## Run
 
@@ -49,3 +49,11 @@ dotnet run --project src\UrsDBEngine -- --data-dir C:\temp\ursdb-data
 ```
 
 The database directory is created when a database is created. Keep it backed up if you care about its contents.
+
+Start the local MCP stdio server for a compatible client:
+
+```powershell
+dotnet run --project src\UrsDBEngine -- --mcp --data-dir C:\temp\ursdb-data
+```
+
+See [MCP integration](mcp-integration.md) for client configuration and tool details.

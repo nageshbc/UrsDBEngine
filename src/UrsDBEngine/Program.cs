@@ -1,11 +1,21 @@
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Server;
 using UrsDBEngine.Engine;
+using UrsDBEngine.Mcp;
 
 var dataDirectory = Path.Combine(Environment.CurrentDirectory, "data");
 string? inputFile = null;
+var useMcp = false;
 
 for (var index = 0; index < args.Length; index++)
 {
-    if (args[index] == "--data-dir" && index + 1 < args.Length)
+    if (args[index] == "--mcp")
+    {
+        useMcp = true;
+    }
+    else if (args[index] == "--data-dir" && index + 1 < args.Length)
     {
         dataDirectory = Path.GetFullPath(args[++index]);
     }
@@ -16,13 +26,18 @@ for (var index = 0; index < args.Length; index++)
     else
     {
         Console.Error.WriteLine($"Unknown or incomplete option: {args[index]}");
-        Console.Error.WriteLine("Usage: UrsDBEngine [--data-dir PATH] [--file PATH]");
+        Console.Error.WriteLine("Usage: UrsDBEngine [--data-dir PATH] [--file PATH] [--mcp]");
         return 2;
     }
 }
 
 try
 {
+    if (useMcp)
+    {
+        return await RunMcpServerAsync(dataDirectory);
+    }
+
     var engine = new SqlEngine(dataDirectory);
     if (inputFile is not null)
     {
@@ -70,6 +85,18 @@ catch (Exception error) when (error is IOException or UnauthorizedAccessExceptio
 }
 
 return 0;
+
+static async Task<int> RunMcpServerAsync(string dataDirectory)
+{
+    var builder = Host.CreateApplicationBuilder();
+    builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
+    builder.Services.AddSingleton(new SqlEngine(dataDirectory));
+    builder.Services.AddMcpServer()
+        .WithStdioServerTransport()
+        .WithTools<UrsDbTools>();
+    await builder.Build().RunAsync();
+    return 0;
+}
 
 static async Task<bool> ExecuteScriptAsync(SqlEngine engine, string script)
 {

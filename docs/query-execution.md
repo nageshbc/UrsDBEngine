@@ -1,18 +1,19 @@
 # Query execution
 
-Once `SqlEngine` recognizes a `SELECT`, it reads table rows into memory and applies the supported operations.
+After `SqlEngine` recognizes a `SELECT`, it reads table rows into memory and applies the requested operations. The implementation is designed for learning and is not a cost-based optimizer.
 
-## Single-table query
+## Filters and indexes
 
 ```sql
-SELECT name FROM students WHERE year >= 2 ORDER BY name LIMIT 10;
+CREATE INDEX idx_students_year ON students (year);
+SELECT name FROM students WHERE year = 2 AND name != 'Jon';
 ```
 
-The engine filters matching rows, sorts them, keeps at most ten, and projects the `name` column. A query without `WHERE` scans all rows. Index declarations are not used.
+For a simple equality condition on an indexed column of the first table, the engine looks up candidate row positions in the index. It then evaluates the full `WHERE` condition on those candidates. `OR`, range comparisons, and predicates without a usable index scan the table. `UPDATE` and `DELETE` evaluate their optional filters across the table and rebuild indexes after changing rows.
 
 ## Inner join
 
-The supported inner join uses nested loops: for each row in the first table, compare it with rows from the second table using the equality specified by `ON`. Matching row contexts are combined.
+The supported inner join uses nested loops: for every candidate row in the first table, it compares rows from the second table using the qualified equality in `ON`. Matching row contexts are combined:
 
 ```sql
 SELECT students.name, enrollments.course
@@ -20,19 +21,26 @@ FROM students
 INNER JOIN enrollments ON students.id = enrollments.student_id;
 ```
 
-This is simple to understand but may be slow as tables grow. Only one join is supported.
+Only one join is supported. There is no join-order selection or index-assisted join.
 
-## Aggregates
+## Grouping and aggregates
 
-One aggregate expression can be returned per query:
+Rows that pass `WHERE` are grouped by their selected `GROUP BY` column values. The engine calculates each aggregate for every group, filters groups with `HAVING`, then applies `ORDER BY` and `LIMIT`:
 
 ```sql
-SELECT COUNT(*) FROM enrollments;
-SELECT SUM(credits) FROM enrollments;
+SELECT course, COUNT(*) AS enrollment_count, SUM(credits) AS total_credits
+FROM enrollments
+GROUP BY course
+HAVING COUNT(*) > 1
+ORDER BY course;
 ```
 
-`COUNT(*)` counts result rows. `COUNT(column)` counts non-NULL values. Numeric aggregates require numeric values. Grouped aggregates are not implemented.
+`COUNT(*)` counts rows; `COUNT(column)` counts non-NULL values. `SUM`, `AVG`, `MIN`, and `MAX` require numeric values. A query may contain multiple aggregates. A selected non-aggregate column must appear in `GROUP BY`. The parser only accepts the documented condition and grouping forms.
 
-## Result output
+## Projection and result output
 
-The engine builds column labels and rows, then the CLI prints them as a plain ` | ` separated table. It does not yet format column widths or provide machine-readable output formats.
+After filtering and grouping, the engine selects requested columns and aliases. The CLI prints results as ` | `-separated rows, displaying null values as `NULL`. It does not format column widths or provide separate CSV/JSON output modes. The MCP tool returns the result as JSON text.
+
+## Cost and scale
+
+The engine materializes rows and join results in memory. An inner join uses nested loops, and mutations save a complete JSON document. These choices make the code easier to follow but are not suitable for large or production databases.

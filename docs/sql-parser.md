@@ -1,38 +1,42 @@
 # SQL parser
 
-The parser is intentionally small and is not a complete SQL parser. Its job is to recognize only the statements this project supports.
+The parser recognizes a deliberately small set of SQL statement shapes. It is not a full SQL grammar or a standards-compliant parser. Unsupported or malformed input should return a SQL error rather than appear to succeed.
 
 ## Input handling
 
-`SqlEngine.SplitStatements` scans the input one character at a time. A semicolon ends a statement only when it is outside a single-quoted string. Doubled apostrophes inside a string are kept together, and `--` line comments are skipped.
-
-For example:
+`SqlEngine.SplitStatements` scans the input and splits on semicolons outside single-quoted strings. Doubled apostrophes inside a string are preserved, and `--` comments are skipped:
 
 ```sql
-INSERT INTO notes VALUES (1, 'first; still one string'); -- this is a comment
+INSERT INTO notes VALUES (1, 'first; still one string'); -- comment
 SELECT * FROM notes;
 ```
 
-This input has two SQL statements, not three.
+That script contains two SQL statements. SQL keywords are case-insensitive. Identifiers use letters, digits, or underscores and start with a letter or underscore.
 
-## Command recognition
-
-The engine uses focused regular expressions for top-level command shapes and helper code for comma-separated values, literals, and conditions. This is easier to study than a parser generator, but it does not understand arbitrary SQL grammar.
-
-Supported shapes include:
+## Recognized statement families
 
 ```text
 CREATE DATABASE name
+USE name
+DROP DATABASE [IF EXISTS] name
 CREATE TABLE name (column type, ...)
+DROP TABLE [IF EXISTS] name
 INSERT INTO table [(columns)] VALUES (values)
-SELECT projection FROM table [INNER JOIN ...] [WHERE ...] [ORDER BY ...] [LIMIT n]
+UPDATE table SET column = value [, ...] [WHERE condition]
+DELETE FROM table [WHERE condition]
 CREATE INDEX name ON table (column)
+DROP INDEX name
+SELECT ... FROM table [INNER JOIN ... ON ...] [WHERE ...]
+       [GROUP BY ...] [HAVING ...] [ORDER BY ...] [LIMIT n]
+BEGIN [TRANSACTION] | COMMIT [TRANSACTION] | ROLLBACK [TRANSACTION]
 ```
 
-Each statement must end in a semicolon when run from the CLI or as a script. SQL keywords are case-insensitive. Identifiers use letters, digits, and underscores, and start with a letter or underscore.
+`SELECT` supports projections, aliases, one inner join, conditions, grouping, aggregates, sorting, limits, and equality index lookup as documented in [SQL basics](sql-basics.md). Conditions can use comparisons, `AND`, `OR`, parentheses, and `IS [NOT] NULL`.
 
-## Known boundaries
+## How it is implemented
 
-The current recognizers do not build a general-purpose syntax tree. `OR`, nested expressions, table aliases, multiple joins, `GROUP BY`, and most SQL commands are rejected. An error is preferable to silently pretending that unsupported syntax worked.
+Top-level statement shapes use compiled regular expressions. Helper routines split comma-separated lists and Boolean terms while respecting strings and parentheses. The engine validates references against the active database schema before accessing table rows.
 
-If you change grammar, add a focused test, update the [feature matrix](../README.md#features-and-sql-support), docs, and relevant runnable examples.
+This design keeps the project approachable, but it does not build a general syntax tree and cannot safely accept arbitrary SQL. Table aliases, multiple joins, expressions in assignments, subqueries, and many SQL clauses are outside the dialect.
+
+When grammar changes, add focused tests, update the [README feature matrix](../README.md#features-and-sql-support), revise the relevant guide, and provide a runnable example.
